@@ -7,7 +7,11 @@ authors = [
     { name = "Jiggly-Balls", email = "jigglyballs9000@gmail.com" }
 ]
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+    "pyaudio>=0.2.14",
+    "textual>=8.2.8",
+    "yt-dlp>=2026.11.23",
+]
 
 [project.scripts]
 teewy = "teewy:main"
@@ -15,3 +19,9 @@ teewy = "teewy:main"
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.6",
+    "ty>=1.1.0",
+]
