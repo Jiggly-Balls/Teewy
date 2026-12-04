@@ -1,6 +1,5 @@
 from importlib.metadata import PackageNotFoundError, version
 
-
 __all__ = ("__version__",)
 __version__: str
 
