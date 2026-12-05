@@ -1,19 +1,18 @@
 from __future__ import annotations
 
-import pathlib
 from typing import TYPE_CHECKING
 
 import mutagen
 from textual.screen import Screen
 
 from teewy.records import Song
-from teewy.widgets import QueueList
 from teewy.settings import MUSIC_DIR
+from teewy.widgets import QueueList
 
 if TYPE_CHECKING:
-    from textual.app import ComposeResult
-
     from typing import Any
+
+    from textual.app import ComposeResult
 
 __all__ = ("HomeScreen",)
 
@@ -35,7 +34,6 @@ class HomeScreen(Screen):
                     author[0],
                 )
             )
-
 
     def compose(self) -> ComposeResult:
         yield QueueList(self.song_data)

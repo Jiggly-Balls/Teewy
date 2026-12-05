@@ -127,6 +127,7 @@ source = { editable = "." }
 dependencies = [
     { name = "mutagen" },
     { name = "pyaudio" },
+    { name = "rich" },
     { name = "textual" },
     { name = "yt-dlp" },
 ]
@@ -141,6 +142,7 @@ dev = [
 requires-dist = [
     { name = "mutagen", specifier = ">=1.48.1" },
     { name = "pyaudio", specifier = ">=0.2.14" },
+    { name = "rich", specifier = ">=15.0.0" },
     { name = "textual", specifier = ">=8.2.8" },
     { name = "yt-dlp", specifier = ">=2026.11.23" },
 ]
