@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 import mutagen
 from textual.screen import Screen
 
-from teewy.records import Song
+from teewy.records import LocalSong
 from teewy.settings import MUSIC_DIR
 from teewy.widgets import QueueList
 
@@ -21,7 +21,7 @@ class HomeScreen(Screen):
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
-        self.song_data: list[Song] = []
+        self.song_data: list[LocalSong] = []
         for song in MUSIC_DIR.iterdir():
             metadata = mutagen.File(song, easy=True)
 
@@ -29,9 +29,10 @@ class HomeScreen(Screen):
             author = metadata.get("artist") or "Unavailable"
 
             self.song_data.append(
-                Song(
+                LocalSong(
                     title[0],
                     author[0],
+                    song,
                 )
             )
 
