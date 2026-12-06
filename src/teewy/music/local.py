@@ -35,21 +35,19 @@ class Player:
 
         self._worker: None | Worker[None] = None
         self._stop_invoke: Event = threading.Event()
-        self._done: Event = threading.Event()
         self._play_lock: Lock = threading.Lock()
         self.debug_file = open("teewy_ffmpeg.log", "a")
 
     def play_song(self, song: LocalSong, start: float = 0.0) -> None:
         if self.is_playing:
             self.stop_song()
-        if not self._done.is_set():
-            with self._play_lock:
-                self.is_playing = True
-                self.current_song = song
-                self.worker = self.app.run_worker(
-                    partial(self._play_song, song, start), exclusive=True, thread=True
-                )
-                # L.log(f"PLAY INVOKE: {len(self.app.workers)} WORKERS")
+        with self._play_lock:
+            self.is_playing = True
+            self.current_song = song
+            self.worker = self.app.run_worker(
+                partial(self._play_song, song, start), exclusive=True, thread=True
+            )
+            # L.log(f"PLAY INVOKE: {len(self.app.workers)} WORKERS")
 
     def stop_song(self) -> None:
         with self._play_lock:
@@ -57,15 +55,10 @@ class Player:
             self._stop_invoke.set()
             self.is_playing = False
             self.current_song = None
-            self._done.clear()
-            # self.app.workers.cancel_all()
+            self.app.workers.cancel_all()
 
     def _play_song(self, song: LocalSong, start: float = 0.0) -> None:
-        if self._done.is_set():
-            L.log("SET")
-            return
         L.log("RUNNING")
-        self._done.set()
 
         # fmt: off
         ffmpeg = subprocess.Popen([
@@ -105,5 +98,4 @@ class Player:
             ffmpeg.wait()
             audio_stream.stop_stream()
             audio_stream.close()
-            self._done.clear()
             L.log("CLEAR")
