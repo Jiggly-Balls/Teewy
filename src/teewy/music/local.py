@@ -47,19 +47,15 @@ class Player:
             self.worker = self.app.run_worker(
                 partial(self._play_song, song, start), exclusive=True, thread=True
             )
-            # L.log(f"PLAY INVOKE: {len(self.app.workers)} WORKERS")
 
     def stop_song(self) -> None:
         with self._play_lock:
-            # L.log(f"STOP: {len(self.app.workers)} WORKERS")
             self._stop_invoke.set()
             self.is_playing = False
             self.current_song = None
             self.app.workers.cancel_all()
 
     def _play_song(self, song: LocalSong, start: float = 0.0) -> None:
-        L.log("RUNNING")
-
         # fmt: off
         ffmpeg = subprocess.Popen([
                 "ffmpeg", "-loglevel", "error",
@@ -93,9 +89,9 @@ class Player:
                 # played += len(data)
                 # print(f"\r{played / BYTES_PER_SEC:6.1f}s", end="", flush=True)
         finally:
+            self.is_playing = False
             self._stop_invoke.clear()
             ffmpeg.kill()
             ffmpeg.wait()
             audio_stream.stop_stream()
             audio_stream.close()
-            L.log("CLEAR")
