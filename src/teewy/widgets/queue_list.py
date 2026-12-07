@@ -37,7 +37,7 @@ class QueueList(Widget):
 
     @textual.on(ListView.Selected)
     def on_list_view_select(self, message: ListView.Selected) -> None:
-        if (time.time() - self._last_play) > -0.4:
+        if (time.time() - self._last_play) > 0.4:
             item: LocalSong = self.song_data[message.index]
 
             self.app.player.play_song(item)
