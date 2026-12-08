@@ -6,8 +6,8 @@ import mutagen
 from textual.screen import Screen
 
 from teewy.records import LocalSong
-from teewy.settings import MUSIC_DIR
-from teewy.widgets import QueueList
+from teewy.settings import MUSIC_DIR, STYLE_DIR
+from teewy.widgets import PlayProfile, QueueList
 
 if TYPE_CHECKING:
     from typing import Any
@@ -18,6 +18,11 @@ __all__ = ("HomeScreen",)
 
 
 class HomeScreen(Screen):
+    CSS_PATH = [
+        STYLE_DIR / "play_profile.tcss",
+        STYLE_DIR / "home.tcss",
+    ]
+
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
