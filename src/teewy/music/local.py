@@ -7,15 +7,12 @@ from typing import TYPE_CHECKING
 
 import pyaudio
 
-from teewy.utils import quiet_stderr
 from teewy.logger import Logger
+from teewy.utils import quiet_stderr
 
 if TYPE_CHECKING:
-    from subprocess import Popen
-    from threading import Lock
-    from pyaudio import PyAudio, Stream
+    from pyaudio import Stream
     from textual.app import App
-    from textual.worker import Worker
 
     from teewy.records import LocalSong
 
@@ -27,6 +24,7 @@ BYTES_PER_SEC = RATE * CHANNELS * 2
 
 L = Logger()
 
+
 class Player:
     def __init__(self, app: App[None]) -> None:
         self.app = app
@@ -34,13 +32,13 @@ class Player:
         self.current_song: LocalSong | None = None
 
         self._play_lock = threading.Lock()
-        self._stop_event = threading.Event() 
+        self._stop_event = threading.Event()
         self._ffmpeg: subprocess.Popen[bytes] | None = None
-        self._done = threading.Event()     
+        self._done = threading.Event()
         self._done.set()
 
         with quiet_stderr():
-            self._pa = pyaudio.PyAudio() 
+            self._pa = pyaudio.PyAudio()
         self.debug_file = open("teewy_ffmpeg.log", "a")
 
     def play_song(self, song: LocalSong, start: float = 0.0) -> None:
@@ -72,20 +70,26 @@ class Player:
             self._done.wait(timeout=2)
 
     def _play_song(self, song, start, stop_event, done) -> None:
-        ffmpeg = subprocess.Popen(
-            ["ffmpeg", "-loglevel", "error", "-ss", str(start),
-             "-i", str(song.path), "-vn",
-             "-f", "s16le", "-ac", str(CHANNELS), "-ar", str(RATE), "pipe:1"],
+        # fmt: off
+        ffmpeg = subprocess.Popen([
+                "ffmpeg", "-loglevel", "error", "-ss", str(start),
+                "-i", str(song.path), "-vn",
+                "-f", "s16le", "-ac", str(CHANNELS), "-ar", str(RATE), "pipe:1"
+            ],
             stdout=subprocess.PIPE,
             stderr=self.debug_file,
         )
+        # fmt: on
         self._ffmpeg = ffmpeg
         assert ffmpeg.stdout is not None
 
         try:
             stream: Stream = self._pa.open(
-                format=pyaudio.paInt16, channels=CHANNELS, rate=RATE,
-                output=True, frames_per_buffer=FRAMES,
+                format=pyaudio.paInt16,
+                channels=CHANNELS,
+                rate=RATE,
+                output=True,
+                frames_per_buffer=FRAMES,
             )
             while not stop_event.is_set():
                 data = ffmpeg.stdout.read(CHUNK)

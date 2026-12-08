@@ -21,9 +21,9 @@ class QueueList(Widget):
     app: Teewy
 
     def __init__(self, song_data: list[LocalSong]) -> None:
-        super().__init__()
+        super().__init__(id="queue-list")
 
-        self.song_data = song_data
+        self.song_data: list[LocalSong] = song_data
         self._last_play: float = 0.0
         list_view_data: list[ListItem] = []
 
@@ -42,14 +42,6 @@ class QueueList(Widget):
 
             self.app.player.play_song(item)
             self._last_play = time.time()
-            # play_thread = threading.Thread(target=play_file, args=(item.path,))
-            # play_thread.run()
-            # play_file(self, item.path)
-            # self.run_worker(
-            #     partial(play_file, self, item.path),
-            #     exclusive=True,
-            #     thread=True,
-            # )
 
     def compose(self) -> ComposeResult:
         yield self.song_list_view
