@@ -26,7 +26,9 @@ class PlayProfile(Widget):
         super().__init__(id="play-profile")
 
         data = cover_bytes(song.path)
-        assert data
+        if data is None:
+            msg = "No artwork detected"
+            raise RuntimeError(msg)
 
         self.page = Static()
         image = Pixels.from_image(Image.open(io.BytesIO(data)), resize=(20, 20))

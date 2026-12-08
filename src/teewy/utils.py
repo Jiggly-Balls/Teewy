@@ -33,15 +33,12 @@ def quiet_stderr() -> Generator[None, None, None]:
         os.close(saved)
 
 
-def cover_bytes(path: Path) -> None | bytes:
+def cover_bytes(path: Path) -> bytes | None:
     f = mutagen.File(path)
-    if (
-        isinstance(f.tags, ID3)
-        or hasattr(f, "tags")
-        and f.tags
-        and "APIC:" in str(f.tags.keys())
+    if (isinstance(f.tags, ID3) or hasattr(f, "tags")) and (
+        f.tags and "APIC:" in str(f.tags.keys())
     ):
-        for k in f.tags.keys():
+        for k in f.tags:
             if k.startswith("APIC"):
                 return f.tags[k].data
     if isinstance(f, MP4):

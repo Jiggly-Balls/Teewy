@@ -1,5 +1,11 @@
+from __future__ import annotations
+
+import pathlib
 from dataclasses import dataclass
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 __all__ = ("STATIC_SETTINGS",)
 
@@ -11,10 +17,10 @@ class _StaticSettings:
 
 STATIC_SETTINGS: _StaticSettings = _StaticSettings("music_test/")
 
-BASE_DIR = Path(__file__).parent.parent.parent
-STYLE_DIR = BASE_DIR / "src" / "teewy" / "styles"
-MUSIC_DIR = BASE_DIR / "music_test"
-MUSIC_DIR = Path("/home/krish/Music/YTMusic/Type Shi")
+BASE_DIR: Path = pathlib.Path(__file__).parent
+STYLE_DIR: Path = BASE_DIR / "styles"
+SCREEN_STYLE_DIR: Path = STYLE_DIR / "screens"
+WIDGETS_STYLE_DIR: Path = STYLE_DIR / "widgets"
 
-if not MUSIC_DIR.exists():
-    raise IndexError(str(MUSIC_DIR))
+MUSIC_DIR: Path | None = BASE_DIR / "music_test"  # TEST
+MUSIC_DIR = pathlib.Path("/home/krish/Music/YTMusic/Type Shi")  # TEST

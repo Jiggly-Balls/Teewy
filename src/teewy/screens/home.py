@@ -6,7 +6,7 @@ import mutagen
 from textual.screen import Screen
 
 from teewy.records import LocalSong
-from teewy.settings import MUSIC_DIR, STYLE_DIR
+from teewy.settings import MUSIC_DIR, SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
 from teewy.widgets import PlayProfile, QueueList
 
 if TYPE_CHECKING:
@@ -19,14 +19,18 @@ __all__ = ("HomeScreen",)
 
 class HomeScreen(Screen):
     CSS_PATH = [
-        STYLE_DIR / "play_profile.tcss",
-        STYLE_DIR / "home.tcss",
+        SCREEN_STYLE_DIR / "home.tcss",
+        WIDGETS_STYLE_DIR / "play_profile.tcss",
+        WIDGETS_STYLE_DIR / "queue_list.tcss",
     ]
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
         self.song_data: list[LocalSong] = []
+        if MUSIC_DIR is None:
+            raise ValueError
+
         for song in MUSIC_DIR.iterdir():
             metadata = mutagen.File(song, easy=True)
 

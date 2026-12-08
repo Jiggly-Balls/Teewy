@@ -7,10 +7,11 @@ from typing import TYPE_CHECKING
 
 import pyaudio
 
-from teewy.logger import Logger
 from teewy.utils import quiet_stderr
 
 if TYPE_CHECKING:
+    from threading import Event
+
     from pyaudio import Stream
     from textual.app import App
 
@@ -21,8 +22,6 @@ RATE = 48_000
 FRAMES = 2048
 CHUNK = FRAMES * CHANNELS * 2
 BYTES_PER_SEC = RATE * CHANNELS * 2
-
-L = Logger()
 
 
 class Player:
@@ -69,9 +68,15 @@ class Player:
             self._ffmpeg.kill()
             self._done.wait(timeout=2)
 
-    def _play_song(self, song, start, stop_event, done) -> None:
+    def _play_song(
+        self,
+        song: LocalSong,
+        start: float,
+        stop_event: Event,
+        done: Event,
+    ) -> None:
         # fmt: off
-        ffmpeg = subprocess.Popen([
+        ffmpeg = subprocess.Popen([  # noqa: S607
                 "ffmpeg", "-loglevel", "error", "-ss", str(start),
                 "-i", str(song.path), "-vn",
                 "-f", "s16le", "-ac", str(CHANNELS), "-ar", str(RATE), "pipe:1"
@@ -81,7 +86,9 @@ class Player:
         )
         # fmt: on
         self._ffmpeg = ffmpeg
-        assert ffmpeg.stdout is not None
+        if ffmpeg.stdout is None:
+            msg = "Could not read FFMPEG stdout"
+            raise RuntimeError(msg)
 
         try:
             stream: Stream = self._pa.open(
