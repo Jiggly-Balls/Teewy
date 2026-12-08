@@ -38,3 +38,4 @@ class HomeScreen(Screen):
 
     def compose(self) -> ComposeResult:
         yield QueueList(self.song_data)
+        yield PlayProfile(self.song_data[0])
