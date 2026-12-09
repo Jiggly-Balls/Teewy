@@ -1,5 +1,5 @@
 #queue-list {
     height: 100%;
     width: 1fr;
-    border: solid green;
+    border: solid magenta;
 }

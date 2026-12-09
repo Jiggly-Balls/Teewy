@@ -5,3 +5,7 @@
     color: #0f2b41;
     background: magenta;
 }
+
+#artwork {
+    border: solid blue;
+}
