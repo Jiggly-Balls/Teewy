@@ -21,6 +21,7 @@ BASE_DIR: Path = pathlib.Path(__file__).parent
 STYLE_DIR: Path = BASE_DIR / "styles"
 SCREEN_STYLE_DIR: Path = STYLE_DIR / "screens"
 WIDGETS_STYLE_DIR: Path = STYLE_DIR / "widgets"
+UNKNOWN_ARTWORK: Path = BASE_DIR / "assets" / "unknown-artwork.png"
 
 MUSIC_DIR: Path | None = BASE_DIR / "music_test"  # TEST
 MUSIC_DIR = pathlib.Path("/home/krish/Music/YTMusic/Type Shi")  # TEST

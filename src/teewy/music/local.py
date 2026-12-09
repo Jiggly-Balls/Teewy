@@ -38,7 +38,7 @@ class Player:
 
         with quiet_stderr():
             self._pa = pyaudio.PyAudio()
-        self.debug_file = open("teewy_ffmpeg.log", "a")
+        # self.debug_file = open("teewy_ffmpeg.log", "a")
 
     def play_song(self, song: LocalSong, start: float = 0.0) -> None:
         with self._play_lock:
@@ -82,7 +82,7 @@ class Player:
                 "-f", "s16le", "-ac", str(CHANNELS), "-ar", str(RATE), "pipe:1"
             ],
             stdout=subprocess.PIPE,
-            stderr=self.debug_file,
+            stderr=subprocess.DEVNULL,  # self.debug_file,
         )
         # fmt: on
         self._ffmpeg = ffmpeg
