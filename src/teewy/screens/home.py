@@ -3,9 +3,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import mutagen
+import textual
 from textual.screen import Screen
 
-from teewy.records import LocalSong
+from teewy.records import LocalSong, SongStartEvent
 from teewy.settings import MUSIC_DIR, SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
 from teewy.widgets import PlayProfile, QueueList
 
@@ -45,6 +46,13 @@ class HomeScreen(Screen):
                 )
             )
 
+        self.queue_list = QueueList(self.song_data)
+        self.play_profile = PlayProfile(self.song_data[0])
+
+    @textual.on(SongStartEvent)
+    def song_start_event(self, song: SongStartEvent) -> None:
+        self.play_profile.push_song_start(song)
+
     def compose(self) -> ComposeResult:
-        yield QueueList(self.song_data)
-        yield PlayProfile(self.song_data[0])
+        yield self.queue_list
+        yield self.play_profile

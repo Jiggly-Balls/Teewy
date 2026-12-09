@@ -8,6 +8,8 @@ from rich.text import Text
 from textual.widget import Widget
 from textual.widgets import Label, ListItem, ListView
 
+from teewy.records import SongStartEvent
+
 if TYPE_CHECKING:
     from textual.app import ComposeResult
 
@@ -42,6 +44,7 @@ class QueueList(Widget):
 
             self.app.player.play_song(item)
             self._last_play = time.time()
+            self.post_message(SongStartEvent(item))
 
     def compose(self) -> ComposeResult:
         yield self.song_list_view
