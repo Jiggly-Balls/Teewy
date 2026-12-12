@@ -21,12 +21,3 @@ class SongStartEvent(Message):
     def __init__(self, song: LocalSong) -> None:
         super().__init__()
         self.song: LocalSong = song
-
-
-class SongPlayEvent(Message):
-    def __init__(self, current: int, total: int, song: LocalSong) -> None:
-        super().__init__()
-        self.current: int = current
-        self.total: int = total
-        self.song: LocalSong = song
-
