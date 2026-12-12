@@ -23,17 +23,18 @@ __all__ = ("PlayProfile",)
 
 class PlayProfile(Widget):
     app: Teewy
-    UNKOWN_COVER_ART: Pixels = Pixels.from_image(
-        Image.open(UNKNOWN_ARTWORK),
-        resize=(20, 20),
-    )
 
     def __init__(self, song: LocalSong) -> None:
         super().__init__(id="play-profile")
 
-        data = cover_bytes(song.path)
+        self.progress_bar: ProgressBar = ProgressBar(song.length, id="song-progress-bar")
+        self.UNKNOWN_COVER_ART: Pixels = Pixels.from_image(
+            Image.open(UNKNOWN_ARTWORK),
+            resize=(20, 20),
+        )
         self.artwork: Static
 
+        data = cover_bytes(song.path)
         if data:
             image: Pixels = Pixels.from_image(
                 Image.open(io.BytesIO(data)),
@@ -41,9 +42,10 @@ class PlayProfile(Widget):
             )
             self.artwork = Static(image, id="artwork")
         else:
-            self.artwork = Static(self.UNKOWN_COVER_ART, id="artwork")
+            self.artwork = Static(self.UNKNOWN_COVER_ART, id="artwork")
 
-        self.progress_bar: ProgressBar = ProgressBar()
+    def on_mount(self) -> None:
+        self.set_interval(0.25, self.update_playbar)
 
     def push_song_start(self, message: SongStartEvent) -> None:
         data = cover_bytes(message.song.path)
@@ -54,7 +56,14 @@ class PlayProfile(Widget):
             )
             self.artwork.update(image)
         else:
-            self.artwork.update(self.UNKOWN_COVER_ART)
+            self.artwork.update(self.UNKNOWN_COVER_ART)
+
+        self.progress_bar.update(
+            total=message.song.length, progress=self.app.player.time_elapsed
+        )
+
+    def update_playbar(self) -> None:
+        self.progress_bar.update(progress=int(self.app.player.time_elapsed))
 
     def compose(self) -> ComposeResult:
         yield self.artwork

@@ -15,10 +15,14 @@ if TYPE_CHECKING:
 
     from textual.app import ComposeResult
 
+    from teewy.app import Teewy
+
 __all__ = ("HomeScreen",)
 
 
 class HomeScreen(Screen):
+    app: Teewy
+
     CSS_PATH = [
         SCREEN_STYLE_DIR / "home.tcss",
         WIDGETS_STYLE_DIR / "play_profile.tcss",
@@ -43,6 +47,7 @@ class HomeScreen(Screen):
                     title[0],
                     author[0],
                     song,
+                    int(metadata.info.length),
                 )
             )
 

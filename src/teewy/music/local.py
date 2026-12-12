@@ -29,6 +29,7 @@ class Player:
         self.app = app
         self.is_playing = False
         self.current_song: LocalSong | None = None
+        self.time_elapsed: float = 0.0
 
         self._play_lock = threading.Lock()
         self._stop_event = threading.Event()
@@ -40,7 +41,7 @@ class Player:
             self._pa = pyaudio.PyAudio()
         # self.debug_file = open("teewy_ffmpeg.log", "a")
 
-    def play_song(self, song: LocalSong, start: float = 0.0) -> None:
+    def play_song(self, song: LocalSong, start: int = 0) -> None:
         with self._play_lock:
             self._stop_current()
 
@@ -71,7 +72,7 @@ class Player:
     def _play_song(
         self,
         song: LocalSong,
-        start: float,
+        start: int,
         stop_event: Event,
         done: Event,
     ) -> None:
@@ -90,6 +91,7 @@ class Player:
             msg = "Could not read FFMPEG stdout"
             raise RuntimeError(msg)
 
+        self.time_elapsed = start
         try:
             stream: Stream = self._pa.open(
                 format=pyaudio.paInt16,
@@ -103,12 +105,16 @@ class Player:
                 if not data:
                     break
                 stream.write(data)
+                self.time_elapsed += len(data) / BYTES_PER_SEC
         finally:
             ffmpeg.kill()
             ffmpeg.wait()
-            if stream is not None:
-                stream.stop_stream()
-                stream.close()
+            try:
+                if stream is not None:
+                    stream.stop_stream()
+                    stream.close()
+            except:  # noqa: E722 S110
+                pass
             if self._stop_event is stop_event:
                 self.is_playing = False
             done.set()
