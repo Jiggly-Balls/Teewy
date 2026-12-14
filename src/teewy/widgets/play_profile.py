@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import textual
 from PIL import Image
 from rich_pixels import Pixels
-from textual.containers import Middle
+from textual.containers import Center, Middle
 from textual.widget import Widget
 from textual.widgets import Label, ProgressBar, Static
 
@@ -59,11 +59,13 @@ class PlayProfile(Widget):
     async def label_slider(self, label: Label, string: str) -> None:
         if len(string) <= self.text_window:
             label.update(string)
+            label.render()
         else:
             window_index = 0
             window_direction: Literal[1, -1] = 1
 
             label.update(string[window_index : self.text_window + window_index])
+            label.render()
             await asyncio.sleep(1)
             while True:
                 label.update(string[window_index : self.text_window + window_index])
@@ -96,14 +98,15 @@ class PlayProfile(Widget):
         )
         self.app.workers.cancel_all()
         self.label_slider(self.title_label, message.song.title)
-        self.label_slider(self.author_label, message.song.author)
+        self.label_slider(self.author_label, f" — {message.song.author}")
 
     def update_playbar(self) -> None:
         self.progress_bar.update(progress=int(self.app.player.time_elapsed))
 
     def compose(self) -> ComposeResult:
         yield self.artwork
-        yield self.title_label
-        yield self.author_label
+        with Center():
+            yield self.title_label
+            yield self.author_label
         with Middle():
             yield self.progress_bar
