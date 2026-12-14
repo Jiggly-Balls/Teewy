@@ -6,15 +6,28 @@ HomeScreen {
 }
 
 HomeScreen #play-profile {
-    color: #0f2b41;
+    color: #153854;
     background: magenta;
 }
 
-HomeScreen #song-progress-bar {
-    color: blue;
-    border: round blue;
+HomeScreen #artwork {
+    border: solid #153854;
 }
 
-HomeScreen #artwork {
-    border: solid blue;
+HomeScreen #song-progress-bar {
+    color: #153854;
+    border: round #153854;
+}
+
+HomeScreen #queue-list {
+    border: solid magenta;
+}
+
+HomeScreen .queue-label {
+    
+}
+
+
+HomeScreen .queue-item {
+    
 }
