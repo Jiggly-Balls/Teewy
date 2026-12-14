@@ -2,17 +2,9 @@
     dock: right;
     width: 20;
     height: 100%;
-    color: #0f2b41;
-    background: magenta;
 }
 
 #song-progress-bar {
     width: 20;
     height: 3;
-    color: blue;
-    border: round blue;
-}
-
-#artwork {
-    border: solid blue;
 }
