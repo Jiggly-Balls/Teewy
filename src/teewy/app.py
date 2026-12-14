@@ -8,6 +8,7 @@ from teewy.music.local import Player
 from teewy.screens import ScreenEnum
 from teewy.screens.home import HomeScreen
 from teewy.screens.playlists import PlayLists
+from teewy.settings import SELECTED_THEME_STYLE, THEMES_STYLE_DIR
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -23,6 +24,7 @@ class Teewy(App[None]):
         ScreenEnum.HOME: HomeScreen,
         ScreenEnum.PLAYLISTS: PlayLists,
     }
+    CSS_PATH = [THEMES_STYLE_DIR / SELECTED_THEME_STYLE]
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
@@ -31,6 +33,10 @@ class Teewy(App[None]):
 
     def on_mount(self) -> None:
         self.push_screen(ScreenEnum.HOME)
+
+    async def action_quit(self) -> None:
+        self.player.stop()
+        await super().action_quit()
 
 
 def main() -> None:
