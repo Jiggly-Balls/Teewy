@@ -37,19 +37,20 @@ class HomeScreen(Screen):
             raise ValueError
 
         for song in MUSIC_DIR.iterdir():
-            metadata = mutagen.File(song, easy=True)
+            if song.is_file():
+                metadata = mutagen.File(song, easy=True)
 
-            title = metadata.get("title") or song.name
-            author = metadata.get("artist") or "Unavailable"
+                title = metadata.get("title") or song.name
+                author = metadata.get("artist") or "Unavailable"
 
-            self.song_data.append(
-                LocalSong(
-                    title[0],
-                    author[0],
-                    song,
-                    int(metadata.info.length),
+                self.song_data.append(
+                    LocalSong(
+                        title[0],
+                        author[0],
+                        song,
+                        int(metadata.info.length),
+                    )
                 )
-            )
 
         self.queue_list = QueueList(self.song_data)
         self.play_profile = PlayProfile(self.song_data[0])

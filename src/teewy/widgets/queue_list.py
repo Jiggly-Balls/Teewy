@@ -33,17 +33,30 @@ class QueueList(Widget):
             rich_text = Text(f"\n{song.title}")
             rich_text.append(f"\n — {song.author}", style="magenta italic")
 
-            list_view_data.append(ListItem(Label(rich_text)))
+            list_view_data.append(
+                ListItem(
+                    Label(
+                        rich_text,
+                        classes="queue-label",
+                    ),
+                    classes="queue-item",
+                )
+            )
 
         self.song_list_view = ListView(*list_view_data)
 
     @textual.on(ListView.Selected)
-    def on_list_view_select(self, message: ListView.Selected) -> None:
+    async def on_list_view_select(self, message: ListView.Selected) -> None:
         if (time.time() - self._last_play) > 0.4:
+            self._last_play = time.time()
+
             item: LocalSong = self.song_data[message.index]
+            if not item.path.exists():
+                self.song_data.remove(item)
+                await self.song_list_view.remove_items((message.index,))
+                return
 
             self.app.player.play_song(item)
-            self._last_play = time.time()
             self.post_message(SongStartEvent(item))
 
     def compose(self) -> ComposeResult:
