@@ -7,9 +7,9 @@ from typing import TYPE_CHECKING
 import textual
 from PIL import Image
 from rich_pixels import Pixels
-from textual.containers import Center, Middle
+from textual.containers import CenterMiddle
 from textual.widget import Widget
-from textual.widgets import Label, ProgressBar, Static
+from textual.widgets import Label, Static
 
 from teewy.settings import UNKNOWN_ARTWORK
 from teewy.utils import cover_bytes
@@ -35,7 +35,6 @@ class PlayProfile(Widget):
         self.title_label: Label = Label("-" * self.text_window)
         self.author_label: Label = Label("-" * self.text_window)
         self.window_slide_delay: float = 0.3
-        self.progress_bar: ProgressBar = ProgressBar(song.length, id="song-progress-bar")
         self.UNKNOWN_COVER_ART: Pixels = Pixels.from_image(
             Image.open(UNKNOWN_ARTWORK),
             resize=(20, 20),
@@ -51,9 +50,6 @@ class PlayProfile(Widget):
             self.artwork = Static(image, id="artwork")
         else:
             self.artwork = Static(self.UNKNOWN_COVER_ART, id="artwork")
-
-    def on_mount(self) -> None:
-        self.set_interval(0.25, self.update_playbar)
 
     @textual.work
     async def label_slider(self, label: Label, string: str) -> None:
@@ -93,20 +89,12 @@ class PlayProfile(Widget):
         else:
             self.artwork.update(self.UNKNOWN_COVER_ART)
 
-        self.progress_bar.update(
-            total=message.song.length, progress=self.app.player.time_elapsed
-        )
         self.app.workers.cancel_all()
         self.label_slider(self.title_label, message.song.title)
         self.label_slider(self.author_label, f" — {message.song.author}")
 
-    def update_playbar(self) -> None:
-        self.progress_bar.update(progress=int(self.app.player.time_elapsed))
-
     def compose(self) -> ComposeResult:
         yield self.artwork
-        with Center():
+        with CenterMiddle():
             yield self.title_label
             yield self.author_label
-        with Middle():
-            yield self.progress_bar

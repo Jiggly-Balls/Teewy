@@ -1,0 +1,8 @@
+#song-progress-bar {
+    width: 50%;
+    height: 3;
+}
+
+#song-progress-bar > Bar {
+    width: 100%;
+}

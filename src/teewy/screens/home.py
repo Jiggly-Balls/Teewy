@@ -4,11 +4,12 @@ from typing import TYPE_CHECKING
 
 import mutagen
 import textual
+from textual.containers import Container, Vertical
 from textual.screen import Screen
 
 from teewy.records import LocalSong, SongStartEvent
 from teewy.settings import MUSIC_DIR, SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
-from teewy.widgets import PlayProfile, QueueList
+from teewy.widgets import PlayerControl, PlayProfile, QueueList
 
 if TYPE_CHECKING:
     from typing import Any
@@ -53,11 +54,17 @@ class HomeScreen(Screen):
 
         self.queue_list = QueueList(self.song_data)
         self.play_profile = PlayProfile(self.song_data[0])
+        self.player_controller = PlayerControl()
 
     @textual.on(SongStartEvent)
     def song_start_event(self, song: SongStartEvent) -> None:
         self.play_profile.push_song_start(song)
 
     def compose(self) -> ComposeResult:
-        yield self.queue_list
-        yield self.play_profile
+        with Container(id="app-grid"):
+            with Vertical(id="left-widgets"):
+                yield self.queue_list
+                yield self.player_controller
+
+            with Vertical(id="right-pane"):
+                yield self.play_profile
