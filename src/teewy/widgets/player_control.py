@@ -1,15 +1,22 @@
 from __future__ import annotations
 
+import itertools
 from typing import TYPE_CHECKING
 
 from textual.containers import Horizontal
 from textual.widget import Widget
-from textual.widgets import Label, ProgressBar
+from textual.widgets import Button, Label, ProgressBar
+
+from teewy.records import PlayerControlButtons, RepeatModes, SongStartEvent
 
 if TYPE_CHECKING:
+    from itertools import cycle
+
     from textual.app import ComposeResult
 
     from teewy.app import Teewy
+    from teewy.records import LocalSong
+
 
 __all__ = ("PlayerControl",)
 
@@ -17,16 +24,87 @@ __all__ = ("PlayerControl",)
 class PlayerControl(Widget):
     app: Teewy
 
-    def __init__(self) -> None:
+    def __init__(self, song_data: list[LocalSong]) -> None:
         super().__init__(id="player-controller")
+
+        self.song_data: list[LocalSong] = song_data
+
         self.progress_bar: ProgressBar = ProgressBar(
             id="song-progress-bar", show_eta=False, show_percentage=False
         )
         self.time_elapsed: Label = Label("00:00", classes="player-control-labels")
         self.total_time: Label = Label("--:--", classes="player-control-labels")
 
+        self.rewind: Button = Button(
+            "⏮", classes="player-control-buttons", name=PlayerControlButtons.REWIND
+        )
+        self.play_pause: Button = Button(
+            "▶", classes="player-control-buttons", name=PlayerControlButtons.PLAY_PAUSE
+        )
+        self.fast_forward: Button = Button(
+            "⏭", classes="player-control-buttons", name=PlayerControlButtons.FAST_FORWARD
+        )
+
+        self.repeat_modes: cycle[tuple[str, RepeatModes]] = itertools.cycle(
+            [
+                ("⟳", RepeatModes.PLAYLIST),
+                ("⟳⟳", RepeatModes.CURRENT),
+                ("⟳", RepeatModes.OFF),
+            ]
+        )
+        self.shuffle_enabled: bool = False
+        self.current_repeat_mode: tuple[str, RepeatModes] = next(self.repeat_modes)
+
+        self.repeat: Button = Button(
+            self.current_repeat_mode[0],
+            classes="player-control-buttons",
+            name=PlayerControlButtons.REPEAT,
+        )
+        self.shuffle: Button = Button(
+            "⤮",
+            "warning",
+            classes="player-control-buttons",
+            name=PlayerControlButtons.SHUFFLE,
+        )
+
     def on_mount(self) -> None:
         self.set_interval(0.25, self.update_playbar)
+
+    def on_button_pressed(self, event: Button.Pressed) -> None:
+        if event.button.name is PlayerControlButtons.REWIND:
+            current = self.app.player.current_song
+            if current:
+                try:
+                    next_index = self.song_data.index(current) - 1
+                except ValueError:
+                    next_index = 0
+
+                next_song = self.song_data[next_index]
+                self.app.player.stop()
+                self.app.player.play_song(next_song)
+                self.post_message(SongStartEvent(next_song))
+
+        elif event.button.name is PlayerControlButtons.PLAY_PAUSE:
+            ...
+        elif event.button.name is PlayerControlButtons.FAST_FORWARD:
+            current = self.app.player.current_song
+            if current:
+                try:
+                    next_index = self.song_data.index(current) + 1
+                except ValueError:
+                    next_index = 0
+                if next_index > len(self.song_data):
+                    next_index = 0
+
+                next_song = self.song_data[next_index]
+                self.app.player.stop()
+                self.app.player.play_song(next_song)
+                self.post_message(SongStartEvent(next_song))
+
+        elif event.button.name is PlayerControlButtons.REPEAT:
+            ...
+        elif event.button.name is PlayerControlButtons.SHUFFLE:
+            ...
 
     def update_playbar(self) -> None:
         current_song = self.app.player.current_song
@@ -43,6 +121,13 @@ class PlayerControl(Widget):
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="control-widgets"):
+            yield self.rewind
+            yield self.play_pause
+            yield self.fast_forward
+
             yield self.time_elapsed
             yield self.progress_bar
             yield self.total_time
+
+            yield self.repeat
+            yield self.shuffle

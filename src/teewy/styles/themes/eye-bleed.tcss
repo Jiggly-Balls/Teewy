@@ -24,6 +24,10 @@ HomeScreen .player-control-labels {
     border: round #153854;
 }
 
+HomeScreen .player-control-buttons {
+    border: round #153854;
+}
+
 HomeScreen #queue-list {
     border: solid magenta;
 }
