@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import subprocess
 from typing import TYPE_CHECKING
 
 import mutagen
@@ -42,8 +43,19 @@ def cover_bytes(path: Path) -> bytes | None:
             if k.startswith("APIC"):
                 return f.tags[k].data
     if isinstance(f, MP4):
-        covr = f.tags.get("covr")
-        return bytes(covr[0]) if covr else None
+        try:
+            covr = f.tags.get("covr")
+            return bytes(covr[0]) if covr else None
+        except AttributeError:
+            # fmt: off
+            result = subprocess.run([
+                    "ffmpeg", "-ss", "00:00:04", "-i", str(path),
+                    "-vframes", "1", "-f", "image2pipe", "-vcodec", "mjpeg", "-"
+                ],
+                capture_output=True
+            )
+            # fmt: on
+            return result.stdout or None
     if isinstance(f, FLAC):
         return f.pictures[0].data if f.pictures else None
     return None
