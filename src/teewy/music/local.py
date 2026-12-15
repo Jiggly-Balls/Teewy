@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
+import time
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -10,7 +11,8 @@ import pyaudio
 from teewy.utils import quiet_stderr
 
 if TYPE_CHECKING:
-    from threading import Event
+    from subprocess import Popen
+    from threading import Event, Lock
 
     from pyaudio import Stream
     from textual.app import App
@@ -26,15 +28,17 @@ BYTES_PER_SEC = RATE * CHANNELS * 2
 
 class Player:
     def __init__(self, app: App[None]) -> None:
-        self.app = app
-        self.is_playing = False
+        self.app: App[None] = app
+        self.is_playing: bool = False
+        self.is_paused: bool = False
         self.current_song: LocalSong | None = None
         self.time_elapsed: float = 0.0
 
-        self._play_lock = threading.Lock()
-        self._stop_event = threading.Event()
-        self._ffmpeg: subprocess.Popen[bytes] | None = None
-        self._done = threading.Event()
+        self._pause_lock: Lock = threading.Lock()
+        self._play_lock: Lock = threading.Lock()
+        self._stop_event: Event = threading.Event()
+        self._ffmpeg: Popen[bytes] | None = None
+        self._done: Event = threading.Event()
         self._done.set()
 
         with quiet_stderr():
@@ -57,11 +61,24 @@ class Player:
                 thread=True,
             )
 
-    def stop(self) -> None:
+    def stop_song(self) -> None:
         with self._play_lock:
+            if self._pause_lock.locked():
+                self._pause_lock.release()
+            self.is_paused = False
+
             self._stop_current()
             self.is_playing = False
             self.current_song = None
+
+    def pause_song(self) -> None:
+        self.is_paused = True
+        self._pause_lock.acquire()
+
+    def resume_song(self) -> None:
+        self.is_paused = False
+        if self._pause_lock.locked():
+            self._pause_lock.release()
 
     def _stop_current(self) -> None:
         self._stop_event.set()
@@ -76,6 +93,10 @@ class Player:
         stop_event: Event,
         done: Event,
     ) -> None:
+        self.is_paused = False
+        if self._pause_lock.locked():
+            self._pause_lock.release()
+
         # fmt: off
         ffmpeg = subprocess.Popen([  # noqa: S607
                 "ffmpeg", "-loglevel", "error", "-ss", str(start),
@@ -101,6 +122,10 @@ class Player:
                 frames_per_buffer=FRAMES,
             )
             while not stop_event.is_set():
+                if self._pause_lock.locked():
+                    time.sleep(0.25)
+                    continue
+
                 data = ffmpeg.stdout.read(CHUNK)
                 if not data:
                     break
