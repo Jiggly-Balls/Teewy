@@ -43,10 +43,15 @@ class HomeScreen(Screen):
                 title = metadata.get("title") or song.name
                 author = metadata.get("artist") or "Unavailable"
 
+                if title is not None:
+                    title = title[0]
+                if author is not None:
+                    author = author[0]
+
                 self.song_data.append(
                     LocalSong(
-                        title[0],
-                        author[0],
+                        title,
+                        author,
                         song,
                         int(metadata.info.length),
                     )
@@ -54,7 +59,7 @@ class HomeScreen(Screen):
 
         self.queue_list = QueueList(self.song_data)
         self.play_profile = PlayerProfile(self.song_data[0])
-        self.player_controller = PlayerControl()
+        self.player_controller = PlayerControl(self.song_data)
 
     @textual.on(SongStartEvent)
     def song_start_event(self, song: SongStartEvent) -> None:
