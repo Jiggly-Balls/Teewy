@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import time
 from typing import TYPE_CHECKING
 
 import textual
@@ -26,7 +25,6 @@ class QueueList(Widget):
         super().__init__(id="queue-list")
 
         self.song_data: list[LocalSong] = song_data
-        self._last_play: float = 0.0
         list_view_data: list[ListItem] = []
 
         for song in self.song_data:
@@ -47,17 +45,14 @@ class QueueList(Widget):
 
     @textual.on(ListView.Selected)
     async def on_list_view_select(self, message: ListView.Selected) -> None:
-        if (time.time() - self._last_play) > 0.4:
-            self._last_play = time.time()
+        item: LocalSong = self.song_data[message.index]
+        if not item.path.exists():
+            self.song_data.remove(item)
+            await self.song_list_view.remove_items((message.index,))
+            return
 
-            item: LocalSong = self.song_data[message.index]
-            if not item.path.exists():
-                self.song_data.remove(item)
-                await self.song_list_view.remove_items((message.index,))
-                return
-
-            self.app.player.play_song(item)
-            self.post_message(SongStartEvent(item))
+        self.app.player.play_song(item)
+        self.post_message(SongStartEvent(item))
 
     def compose(self) -> ComposeResult:
         yield self.song_list_view
