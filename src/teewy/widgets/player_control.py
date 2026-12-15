@@ -39,7 +39,7 @@ class PlayerControl(Widget):
             "⏮", classes="player-control-buttons", name=PlayerControlButtons.REWIND
         )
         self.play_pause: Button = Button(
-            "▶", classes="player-control-buttons", name=PlayerControlButtons.PLAY_PAUSE
+            "⏸", classes="player-control-buttons", name=PlayerControlButtons.PLAY_PAUSE
         )
         self.fast_forward: Button = Button(
             "⏭", classes="player-control-buttons", name=PlayerControlButtons.FAST_FORWARD
@@ -80,12 +80,19 @@ class PlayerControl(Widget):
                     next_index = 0
 
                 next_song = self.song_data[next_index]
-                self.app.player.stop()
+                self.play_pause.label = "⏸"
+                self.app.player.stop_song()
                 self.app.player.play_song(next_song)
                 self.post_message(SongStartEvent(next_song))
 
         elif event.button.name is PlayerControlButtons.PLAY_PAUSE:
-            ...
+            if self.app.player.is_paused:
+                self.play_pause.label = "⏸"
+                self.app.player.resume_song()
+            else:
+                self.play_pause.label = "▶"
+                self.app.player.pause_song()
+
         elif event.button.name is PlayerControlButtons.FAST_FORWARD:
             current = self.app.player.current_song
             if current:
@@ -97,7 +104,8 @@ class PlayerControl(Widget):
                     next_index = 0
 
                 next_song = self.song_data[next_index]
-                self.app.player.stop()
+                self.play_pause.label = "⏸"
+                self.app.player.stop_song()
                 self.app.player.play_song(next_song)
                 self.post_message(SongStartEvent(next_song))
 
@@ -105,6 +113,9 @@ class PlayerControl(Widget):
             ...
         elif event.button.name is PlayerControlButtons.SHUFFLE:
             ...
+
+    def push_song_start(self, message: SongStartEvent) -> None:
+        self.play_pause.label = "⏸"
 
     def update_playbar(self) -> None:
         current_song = self.app.player.current_song
