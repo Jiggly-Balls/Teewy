@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from textual.containers import Center
+from textual.containers import Horizontal
 from textual.widget import Widget
-from textual.widgets import ProgressBar
+from textual.widgets import Label, ProgressBar
 
 if TYPE_CHECKING:
     from textual.app import ComposeResult
@@ -22,6 +22,8 @@ class PlayerControl(Widget):
         self.progress_bar: ProgressBar = ProgressBar(
             id="song-progress-bar", show_eta=False, show_percentage=False
         )
+        self.time_elapsed: Label = Label("00:00", classes="player-control-labels")
+        self.total_time: Label = Label("--:--", classes="player-control-labels")
 
     def on_mount(self) -> None:
         self.set_interval(0.25, self.update_playbar)
@@ -33,6 +35,14 @@ class PlayerControl(Widget):
                 total=current_song.length, progress=int(self.app.player.time_elapsed)
             )
 
+            minutes, seconds = divmod(int(self.app.player.time_elapsed), 60)
+            self.time_elapsed.update(f"{minutes:>02}:{seconds:>02}")
+
+            minutes, seconds = divmod(current_song.length, 60)
+            self.total_time.update(f"{minutes:>02}:{seconds:>02}")
+
     def compose(self) -> ComposeResult:
-        with Center():
+        with Horizontal(id="control-widgets"):
+            yield self.time_elapsed
             yield self.progress_bar
+            yield self.total_time
