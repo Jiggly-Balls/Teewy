@@ -25,8 +25,7 @@ class HomeScreen(Screen):
 
     CSS_PATH = [
         SCREEN_STYLE_DIR / "home.tcss",
-        WIDGETS_STYLE_DIR / "play_profile.tcss",
-        WIDGETS_STYLE_DIR / "queue_list.tcss",
+        WIDGETS_STYLE_DIR / "player-controller.tcss",
     ]
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
