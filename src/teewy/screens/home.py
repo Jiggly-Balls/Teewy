@@ -12,6 +12,7 @@ from teewy.settings import MUSIC_DIR, SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
 from teewy.widgets import PlayerControl, PlayerProfile, QueueList
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from typing import Any
 
     from textual.app import ComposeResult
@@ -40,18 +41,22 @@ class HomeScreen(Screen):
             if song.is_file():
                 metadata = mutagen.File(song, easy=True)
 
-                title = metadata.get("title") or song.name
-                author = metadata.get("artist") or "Unavailable"
+                title: tuple[str] | None = metadata.get("title")
+                author: tuple[str] | None = metadata.get("artist")
 
-                if title is not None:
-                    title = title[0]
-                if author is not None:
-                    author = author[0]
+                if title is None:
+                    song_title = song.name
+                else:
+                    song_title = title[0]
+                if author is None:
+                    song_author = "Unknown"
+                else:
+                    song_author = author[0]
 
                 self.song_data.append(
                     LocalSong(
-                        title,
-                        author,
+                        song_title,
+                        song_author,
                         song,
                         int(metadata.info.length),
                     )
@@ -61,9 +66,15 @@ class HomeScreen(Screen):
         self.play_profile = PlayerProfile(self.song_data[0])
         self.player_controller = PlayerControl(self.song_data)
 
+        self._song_start_subs: tuple[Callable[[SongStartEvent], None], ...] = (
+            self.play_profile.push_song_start,
+            self.player_controller.push_song_start,
+        )
+
     @textual.on(SongStartEvent)
     def song_start_event(self, song: SongStartEvent) -> None:
-        self.play_profile.push_song_start(song)
+        for func in self._song_start_subs:
+            func(song)
 
     def compose(self) -> ComposeResult:
         with Container(id="app-grid"):

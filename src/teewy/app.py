@@ -35,7 +35,7 @@ class Teewy(App[None]):
         self.push_screen(ScreenEnum.HOME)
 
     async def action_quit(self) -> None:
-        self.player.stop()
+        self.player.stop_song()
         await super().action_quit()
 
 
