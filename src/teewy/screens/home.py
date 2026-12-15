@@ -9,7 +9,7 @@ from textual.screen import Screen
 
 from teewy.records import LocalSong, SongStartEvent
 from teewy.settings import MUSIC_DIR, SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
-from teewy.widgets import PlayerControl, PlayProfile, QueueList
+from teewy.widgets import PlayerControl, PlayerProfile, QueueList
 
 if TYPE_CHECKING:
     from typing import Any
@@ -53,7 +53,7 @@ class HomeScreen(Screen):
                 )
 
         self.queue_list = QueueList(self.song_data)
-        self.play_profile = PlayProfile(self.song_data[0])
+        self.play_profile = PlayerProfile(self.song_data[0])
         self.player_controller = PlayerControl()
 
     @textual.on(SongStartEvent)

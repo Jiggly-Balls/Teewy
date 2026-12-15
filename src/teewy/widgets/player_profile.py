@@ -22,14 +22,14 @@ if TYPE_CHECKING:
     from teewy.app import Teewy
     from teewy.records import LocalSong, SongStartEvent
 
-__all__ = ("PlayProfile",)
+__all__ = ("PlayerProfile",)
 
 
-class PlayProfile(Widget):
+class PlayerProfile(Widget):
     app: Teewy
 
     def __init__(self, song: LocalSong) -> None:
-        super().__init__(id="play-profile")
+        super().__init__(id="player-profile")
 
         self.text_window: int = 18
         self.title_label: Label = Label("-" * self.text_window)

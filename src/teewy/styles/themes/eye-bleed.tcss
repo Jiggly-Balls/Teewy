@@ -5,7 +5,7 @@ HomeScreen {
     background: $surface;
 }
 
-HomeScreen #play-profile {
+HomeScreen #player-profile {
     color: #153854;
     background: magenta;
 }
