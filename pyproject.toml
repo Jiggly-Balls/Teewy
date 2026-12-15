@@ -1,10 +1,10 @@
 [project]
 name = "teewy"
 version = "0.1.0a"
-description = "Add your description here"
+description = "A TUI music app."
 readme = "README.md"
 authors = [
-    { name = "Jiggly-Balls", email = "jigglyballs9000@gmail.com" }
+    { name = "Jiggly-Balls", email = "jigglyballs9000@protonmail.com" }
 ]
 requires-python = ">=3.14"
 dependencies = [
