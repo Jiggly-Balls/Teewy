@@ -48,10 +48,11 @@ def cover_bytes(path: Path) -> bytes | None:
             return bytes(covr[0]) if covr else None
         except AttributeError:
             # fmt: off
-            result = subprocess.run([
+            result = subprocess.run([  # noqa: S607
                     "ffmpeg", "-ss", "00:00:04", "-i", str(path),
                     "-vframes", "1", "-f", "image2pipe", "-vcodec", "mjpeg", "-"
                 ],
+                check=False,
                 capture_output=True
             )
             # fmt: on
