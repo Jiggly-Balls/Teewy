@@ -47,43 +47,45 @@ class PlayerControl(Widget):
 
         self.repeat_modes: cycle[tuple[str, RepeatModes]] = itertools.cycle(
             [
-                ("⟳", RepeatModes.PLAYLIST),
-                ("⟳⟳", RepeatModes.CURRENT),
-                ("⟳", RepeatModes.OFF),
+                ("🔁︎", RepeatModes.PLAYLIST),
+                ("🔂︎", RepeatModes.CURRENT),
+                ("🔁︎", RepeatModes.OFF),
             ]
         )
-        self.shuffle_enabled: bool = False
         self.current_repeat_mode: tuple[str, RepeatModes] = next(self.repeat_modes)
+        self.shuffle_enabled: bool = False
 
         self.repeat: Button = Button(
             self.current_repeat_mode[0],
             classes="player-control-buttons",
             name=PlayerControlButtons.REPEAT,
         )
-        self.shuffle: Button = Button(
-            "⤮",
-            "warning",
-            classes="player-control-buttons",
-            name=PlayerControlButtons.SHUFFLE,
-        )
+        # self.shuffle: Button = Button(
+        #     "🔀",
+        #     variant="warning",
+        #     classes="player-control-buttons",
+        #     name=PlayerControlButtons.SHUFFLE,
+        # )
 
     def on_mount(self) -> None:
         self.set_interval(0.25, self.update_playbar)
+        self.set_interval(0.25, self.play_next)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if event.button.name is PlayerControlButtons.REWIND:
             current = self.app.player.current_song
-            if current:
-                try:
-                    next_index = self.song_data.index(current) - 1
-                except ValueError:
-                    next_index = 0
+            if current is None:
+                return
+            try:
+                next_index = self.song_data.index(current) - 1
+            except ValueError:
+                next_index = 0
 
-                next_song = self.song_data[next_index]
-                self.play_pause.label = "⏸"
-                self.app.player.stop_song()
-                self.app.player.play_song(next_song)
-                self.post_message(SongStartEvent(next_song))
+            next_song = self.song_data[next_index]
+            self.play_pause.label = "⏸"
+            self.app.player.stop_song()
+            self.app.player.play_song(next_song)
+            self.post_message(SongStartEvent(next_song))
 
         elif event.button.name is PlayerControlButtons.PLAY_PAUSE:
             if self.app.player.is_paused:
@@ -95,27 +97,56 @@ class PlayerControl(Widget):
 
         elif event.button.name is PlayerControlButtons.FAST_FORWARD:
             current = self.app.player.current_song
-            if current:
-                try:
-                    next_index = self.song_data.index(current) + 1
-                except ValueError:
-                    next_index = 0
-                if next_index > len(self.song_data):
-                    next_index = 0
+            if current is None:
+                return
+            try:
+                next_index = self.song_data.index(current) + 1
+            except ValueError:
+                next_index = 0
+            if next_index > len(self.song_data):
+                next_index = 0
 
-                next_song = self.song_data[next_index]
-                self.play_pause.label = "⏸"
-                self.app.player.stop_song()
-                self.app.player.play_song(next_song)
-                self.post_message(SongStartEvent(next_song))
+            next_song = self.song_data[next_index]
+            self.play_pause.label = "⏸"
+            self.app.player.stop_song()
+            self.app.player.play_song(next_song)
+            self.post_message(SongStartEvent(next_song))
 
         elif event.button.name is PlayerControlButtons.REPEAT:
-            ...
-        elif event.button.name is PlayerControlButtons.SHUFFLE:
-            ...
+            self.current_repeat_mode = next(self.repeat_modes)
+            self.repeat.label = self.current_repeat_mode[0]
+
+            if self.current_repeat_mode[1] is RepeatModes.OFF:
+                self.repeat.variant = "warning"
+            else:
+                self.repeat.variant = "default"
+
+        # elif event.button.name is PlayerControlButtons.SHUFFLE:
+        #     self.shuffle_enabled = not self.shuffle_enabled
+        #     if not self.shuffle_enabled:
+        #         self.shuffle.variant = "warning"
+        #     else:
+        #         self.shuffle.variant = "default"
 
     def push_song_start(self, message: SongStartEvent) -> None:
         self.play_pause.label = "⏸"
+
+    def play_next(self) -> None:
+        current_song = self.app.player.current_song
+        if current_song is None or self.current_repeat_mode[1] is RepeatModes.OFF:
+            return
+
+        if int(current_song.length) == int(self.app.player.time_elapsed):
+            if self.current_repeat_mode[1] is RepeatModes.CURRENT:
+                self.app.player.play_song(current_song)
+                self.post_message(SongStartEvent(current_song))
+
+            elif self.current_repeat_mode[1] is RepeatModes.PLAYLIST:
+                next_index = self.song_data.index(current_song) + 1
+                if next_index > len(self.song_data) - 1:
+                    next_index = 0
+                self.app.player.play_song(self.song_data[next_index])
+                self.post_message(SongStartEvent(self.song_data[next_index]))
 
     def update_playbar(self) -> None:
         current_song = self.app.player.current_song
@@ -141,4 +172,4 @@ class PlayerControl(Widget):
             yield self.total_time
 
             yield self.repeat
-            yield self.shuffle
+            # yield self.shuffle
