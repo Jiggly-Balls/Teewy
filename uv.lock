@@ -185,7 +185,7 @@ wheels = [
 
 [[package]]
 name = "teewy"
-version = "0.1.0a0"
+version = "0.1.0b0"
 source = { editable = "." }
 dependencies = [
     { name = "mutagen" },
