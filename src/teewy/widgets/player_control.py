@@ -103,7 +103,7 @@ class PlayerControl(Widget):
                 next_index = self.song_data.index(current) + 1
             except ValueError:
                 next_index = 0
-            if next_index > len(self.song_data):
+            if next_index > len(self.song_data) - 1:
                 next_index = 0
 
             next_song = self.song_data[next_index]
