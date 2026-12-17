@@ -28,7 +28,7 @@ __all__ = ("PlayerProfile",)
 class PlayerProfile(Widget):
     app: Teewy
 
-    def __init__(self, song: LocalSong) -> None:
+    def __init__(self, song: LocalSong | None) -> None:
         super().__init__(id="player-profile")
 
         self.text_window: int = 18
@@ -39,17 +39,18 @@ class PlayerProfile(Widget):
             Image.open(UNKNOWN_ARTWORK),
             resize=(20, 20),
         )
-        self.artwork: Static
+        self.artwork: Static = Static()
 
-        data = cover_bytes(song.path)
-        if data:
-            image: Pixels = Pixels.from_image(
-                Image.open(io.BytesIO(data)),
-                resize=(20, 20),
-            )
-            self.artwork = Static(image, id="artwork")
-        else:
-            self.artwork = Static(self.UNKNOWN_COVER_ART, id="artwork")
+        if song:
+            data = cover_bytes(song.path)
+            if data:
+                image: Pixels = Pixels.from_image(
+                    Image.open(io.BytesIO(data)),
+                    resize=(20, 20),
+                )
+                self.artwork = Static(image, id="artwork")
+            else:
+                self.artwork = Static(self.UNKNOWN_COVER_ART, id="artwork")
 
     @textual.work
     async def label_slider(self, label: Label, string: str) -> None:
