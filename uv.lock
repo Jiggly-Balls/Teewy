@@ -190,10 +190,12 @@ source = { editable = "." }
 dependencies = [
     { name = "mutagen" },
     { name = "pillow" },
+    { name = "platformdirs" },
     { name = "pyaudio" },
     { name = "rich" },
     { name = "rich-pixels" },
     { name = "textual" },
+    { name = "textual-fspicker" },
     { name = "yt-dlp" },
 ]
 
@@ -207,10 +209,12 @@ dev = [
 requires-dist = [
     { name = "mutagen", specifier = ">=1.48.1" },
     { name = "pillow", specifier = ">=13.0.0" },
+    { name = "platformdirs", specifier = ">=4.14.9" },
     { name = "pyaudio", specifier = ">=0.2.14" },
     { name = "rich", specifier = ">=15.0.0" },
     { name = "rich-pixels", specifier = ">=3.0.1" },
     { name = "textual", specifier = ">=8.2.8" },
+    { name = "textual-fspicker", specifier = ">=1.1.0" },
     { name = "yt-dlp", specifier = ">=2026.11.23" },
 ]
 
@@ -235,6 +239,18 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/00/21/39a76b01bd5eea82a04baaca7580e105d8c59450df03998345bb2cfb307b/textual-8.2.8.tar.gz", hash = "sha256:3f106a9fbc73e39dd266c9712432087de78a6d644084c7c241d6a25c3169115b", size = 1860502, upload-time = "2026-06-30T06:51:24.495Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fb/be/35261223d9416a0751cdff1c7b4a6f881387218a12d439fe22fefebc8c04/textual-8.2.8-py3-none-any.whl", hash = "sha256:267375fd402dc8d981457212efa71f0e3365fd17bba144ba9bb3ed7563cb374a", size = 731418, upload-time = "2026-06-30T06:51:26.364Z" },
+]
+
+[[package]]
+name = "textual-fspicker"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "textual" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/dd/86/0c54609a006db9830d220285f77a353175ef6a105d6498e4b313f8b8ae59/textual_fspicker-1.1.0.tar.gz", hash = "sha256:d881c0a825918631f33d22a2a571f67b4dc9fa02aed8df66c0c57374054f0d24", size = 18578, upload-time = "2026-12-03T19:11:05.291Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/67/e1/a49e562c083a713b0b87adc3acb415838db6776bc85c90e693794354d661/textual_fspicker-1.1.0-py3-none-any.whl", hash = "sha256:f6f5722089a516f106370fd7950cf7d6f0a8b7288b13e2586d855f58567180d4", size = 25867, upload-time = "2026-12-03T19:11:04.427Z" },
 ]
 
 [[package]]
