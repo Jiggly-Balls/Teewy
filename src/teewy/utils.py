@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import contextlib
+import json
 import os
 import subprocess
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import mutagen
@@ -10,15 +12,22 @@ from mutagen.flac import FLAC
 from mutagen.id3 import ID3
 from mutagen.mp4 import MP4
 
+from teewy.settings import CONFIG_PATH
+
 if TYPE_CHECKING:
     from collections.abc import Generator
-    from pathlib import Path
+    from typing import Any
 
 
 __all__ = (
+    "MISSING",
     "cover_bytes",
+    "load_music_dir",
     "quiet_stderr",
+    "save_music_dir",
 )
+
+MISSING: Any = object()
 
 
 @contextlib.contextmanager
@@ -60,3 +69,15 @@ def cover_bytes(path: Path) -> bytes | None:
     if isinstance(f, FLAC):
         return f.pictures[0].data if f.pictures else None
     return None
+
+
+def load_music_dir() -> Path | None:
+    try:
+        return Path(json.loads(CONFIG_PATH.read_text())["music_dir"])
+    except (OSError, KeyError, ValueError):
+        return None
+
+
+def save_music_dir(path: Path) -> None:
+    CONFIG_PATH.parent.mkdir(parents=True, exist_ok=True)
+    CONFIG_PATH.write_text(json.dumps({"music_dir": str(path)}))
