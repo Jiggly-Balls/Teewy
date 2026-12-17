@@ -8,7 +8,7 @@ from textual.containers import Container, Vertical
 from textual.screen import Screen
 
 from teewy.records import LocalSong, SongStartEvent
-from teewy.settings import MUSIC_DIR, SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
+from teewy.settings import SCREEN_STYLE_DIR, WIDGETS_STYLE_DIR
 from teewy.widgets import PlayerControl, PlayerProfile, QueueList
 
 if TYPE_CHECKING:
@@ -34,12 +34,12 @@ class HomeScreen(Screen):
         super().__init__(*args, **kwargs)
 
         self.song_data: list[LocalSong] = []
-        if MUSIC_DIR is None:
-            raise ValueError
 
-        for song in MUSIC_DIR.iterdir():
+        for song in self.app.music_dir.iterdir():
             if song.is_file():
-                metadata = mutagen.File(song, easy=True)
+                metadata: Any | None = mutagen.File(song, easy=True)
+                if metadata is None:
+                    continue
 
                 title: tuple[str] | None = metadata.get("title")
                 author: tuple[str] | None = metadata.get("artist")
@@ -63,7 +63,7 @@ class HomeScreen(Screen):
                 )
 
         self.queue_list = QueueList(self.song_data)
-        self.play_profile = PlayerProfile(self.song_data[0])
+        self.play_profile = PlayerProfile(self.song_data[0] if self.song_data else None)
         self.player_controller = PlayerControl(self.song_data)
 
         self._song_start_subs: tuple[Callable[[SongStartEvent], None], ...] = (
